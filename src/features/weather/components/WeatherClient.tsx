@@ -265,7 +265,7 @@ export function WeatherClient({ county, township, initialData }: WeatherClientPr
 
           {/* 更新狀態列 */}
           <footer
-            className={`flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs ${txtFaint}`}
+            className={`flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl px-3 py-2 text-xs ${theme.isDark ? "bg-black/20 text-white" : "bg-white/60 text-slate-900"}`}
           >
             <span className="whitespace-nowrap">
               更新於{" "}
@@ -279,7 +279,7 @@ export function WeatherClient({ county, township, initialData }: WeatherClientPr
             <button
               onClick={() => void refetch()}
               disabled={isFetching}
-              className={`shrink-0 rounded-full border px-2 py-1 transition-all disabled:opacity-40 ${btnBorder} ${txtSub}`}
+              className={`shrink-0 rounded-full border px-2 py-1 transition-all disabled:opacity-60 ${btnBorder}`}
             >
               {isFetching ? "更新中…" : "重新整理"}
             </button>
