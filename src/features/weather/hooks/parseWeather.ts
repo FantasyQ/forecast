@@ -53,8 +53,8 @@ function buildForecast(loc: TownshipLocation): ForecastSummary {
   const popEl = loc.WeatherElement.find((e) => e.ElementName === "3小時降雨機率");
   const wxEl = loc.WeatherElement.find((e) => e.ElementName === "天氣現象");
 
-  // 取接下來 3 個 3小時時段（9 小時）
-  const popPeriods = (popEl?.Time ?? []).filter(isPeriodTime).slice(0, 8);
+  // 取接下來 24 個 3 小時時段（72 小時）
+  const popPeriods = (popEl?.Time ?? []).filter(isPeriodTime).slice(0, 24);
 
   const periods: ForecastPeriod[] = popPeriods.map((period) => {
     const { StartTime, EndTime } = period;

@@ -29,5 +29,5 @@ export interface ParsedWeather {
   windSpeed: string; // 風速 m/s
   windDirection: string; // 風向
   beaufortScale: string; // 蒲福風級
-  forecast: ForecastSummary; // 接下來 6-9 小時預報
+  forecast: ForecastSummary; // 接下來 72 小時預報
 }

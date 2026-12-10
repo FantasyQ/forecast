@@ -315,7 +315,7 @@ function ForecastTimeline({
     <div className={`rounded-2xl border p-4 backdrop-blur-md space-y-3 ${card}`}>
       {/* 標題列：標籤 + 整體最高最低溫 */}
       <div className="flex items-center justify-between">
-        <span className={`text-xs font-medium ${txtSub}`}>接下來 24 小時</span>
+        <span className={`text-xs font-medium ${txtSub}`}>接下來 72 小時</span>
         <span className={`text-xs ${txtFaint}`}>
           ↑ {overallMax}° / ↓ {overallMin}°
         </span>
@@ -327,7 +327,7 @@ function ForecastTimeline({
           const theme = getWeatherTheme(p.weatherCode);
           const showDateLabel = i === 0 || p.date !== periods[i - 1]?.date;
           return (
-            <Fragment key={p.startTime}>
+            <Fragment key={`${p.date}-${p.startTime}`}>
               {showDateLabel && (
                 <div className={`text-xs font-medium ${txtSub} ${i > 0 ? "pt-1" : ""}`}>
                   {p.date}
