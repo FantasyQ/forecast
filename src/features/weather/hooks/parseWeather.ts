@@ -27,25 +27,12 @@ function formatHHMM(isoString: string): string {
   });
 }
 
-function toTaiwanDateString(isoString: string): string {
+function formatDate(isoString: string): string {
   return new Date(isoString).toLocaleDateString("zh-TW", {
     timeZone: TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
+    month: "numeric",
+    day: "numeric",
   });
-}
-
-function formatDate(isoString: string): string {
-  const target = toTaiwanDateString(isoString);
-  const now = new Date().toISOString();
-  const today = toTaiwanDateString(now);
-  const tomorrow = toTaiwanDateString(new Date(Date.now() + 86_400_000).toISOString());
-
-  if (target === today) return "今天";
-  if (target === tomorrow) return "明天";
-  const d = new Date(isoString);
-  return d.toLocaleDateString("zh-TW", { timeZone: TZ, month: "numeric", day: "numeric" });
 }
 
 function buildForecast(loc: TownshipLocation): ForecastSummary {
