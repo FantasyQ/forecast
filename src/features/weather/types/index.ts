@@ -1,7 +1,7 @@
 export interface ForecastPeriod {
   startTime: string; // "00:00"
   endTime: string; // "03:00"
-  date: string; // 臺灣時區的月／日，例如 "12/11"
+  date: string; // 臺灣時區的月／日與星期，例如 "12/11（五）"
   isCurrent: boolean;
   minTemp: string; // "21"
   maxTemp: string; // "23"

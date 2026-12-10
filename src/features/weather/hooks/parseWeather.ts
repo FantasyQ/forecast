@@ -28,11 +28,14 @@ function formatHHMM(isoString: string): string {
 }
 
 function formatDate(isoString: string): string {
-  return new Date(isoString).toLocaleDateString("zh-TW", {
+  const date = new Date(isoString);
+  const monthDay = date.toLocaleDateString("zh-TW", {
     timeZone: TZ,
     month: "numeric",
     day: "numeric",
   });
+  const weekday = date.toLocaleDateString("zh-TW", { timeZone: TZ, weekday: "narrow" });
+  return `${monthDay}（${weekday}）`;
 }
 
 function buildForecast(loc: TownshipLocation): ForecastSummary {
