@@ -9,13 +9,6 @@ function isPeriodTime(t: PointTime | PeriodTime): t is PeriodTime {
   return "StartTime" in t;
 }
 
-function getPointValue(loc: TownshipLocation, elementName: string): Record<string, string> {
-  const el = loc.WeatherElement.find((e) => e.ElementName === elementName);
-  const time = el?.Time[0];
-  if (!time) return {};
-  return (time.ElementValue[0] ?? {}) as Record<string, string>;
-}
-
 const TZ = "Asia/Taipei";
 
 function formatHHMM(isoString: string): string {
@@ -38,13 +31,16 @@ function formatDate(isoString: string): string {
   return `${monthDay}（${weekday}）`;
 }
 
-function buildForecast(loc: TownshipLocation): ForecastSummary {
+function buildForecast(loc: TownshipLocation, nowMs: number): ForecastSummary {
   const tempEl = loc.WeatherElement.find((e) => e.ElementName === "溫度");
   const popEl = loc.WeatherElement.find((e) => e.ElementName === "3小時降雨機率");
   const wxEl = loc.WeatherElement.find((e) => e.ElementName === "天氣現象");
 
   // 取接下來 24 個 3 小時時段（72 小時）
-  const popPeriods = (popEl?.Time ?? []).filter(isPeriodTime).slice(0, 24);
+  const popPeriods = (popEl?.Time ?? [])
+    .filter(isPeriodTime)
+    .filter((period) => Date.parse(period.EndTime) > nowMs)
+    .slice(0, 24);
 
   const periods: ForecastPeriod[] = popPeriods.map((period) => {
     const { StartTime, EndTime } = period;
@@ -68,7 +64,6 @@ function buildForecast(loc: TownshipLocation): ForecastSummary {
     const weatherCode =
       (wxPeriod?.ElementValue[0] as Record<string, string> | undefined)?.["WeatherCode"] ?? "0";
 
-    const nowMs = Date.now();
     const isCurrent = new Date(StartTime).getTime() <= nowMs && nowMs < new Date(EndTime).getTime();
 
     return {
@@ -96,14 +91,25 @@ function buildForecast(loc: TownshipLocation): ForecastSummary {
 }
 
 export function parseWeather(loc: TownshipLocation, county: string): ParsedWeather {
-  const temp = getPointValue(loc, "溫度");
-  const apparent = getPointValue(loc, "體感溫度");
-  const humidity = getPointValue(loc, "相對濕度");
-  const wind = getPointValue(loc, "風速");
-  const windDir = getPointValue(loc, "風向");
-  const pop = getPointValue(loc, "3小時降雨機率");
-  const wx = getPointValue(loc, "天氣現象");
-  const desc = getPointValue(loc, "天氣預報綜合描述");
+  const nowMs = Date.now();
+  const hourStart = Math.floor(nowMs / 3_600_000) * 3_600_000;
+
+  function currentValue(elementName: string): Record<string, string> {
+    const element = loc.WeatherElement.find((e) => e.ElementName === elementName);
+    const time = element?.Time.find((t) =>
+      isPointTime(t) ? Date.parse(t.DataTime) >= hourStart : Date.parse(t.EndTime) > nowMs
+    );
+    return time?.ElementValue[0] ?? {};
+  }
+
+  const temp = currentValue("溫度");
+  const apparent = currentValue("體感溫度");
+  const humidity = currentValue("相對濕度");
+  const wind = currentValue("風速");
+  const windDir = currentValue("風向");
+  const pop = currentValue("3小時降雨機率");
+  const wx = currentValue("天氣現象");
+  const desc = currentValue("天氣預報綜合描述");
 
   return {
     locationName: county,
@@ -118,6 +124,6 @@ export function parseWeather(loc: TownshipLocation, county: string): ParsedWeath
     windSpeed: wind["WindSpeed"] ?? "—",
     windDirection: windDir["WindDirection"] ?? "—",
     beaufortScale: wind["BeaufortScale"] ?? "—",
-    forecast: buildForecast(loc),
+    forecast: buildForecast(loc, nowMs),
   };
 }

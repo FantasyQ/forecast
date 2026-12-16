@@ -38,9 +38,12 @@ export async function GET(request: NextRequest): Promise<NextResponse<WeatherApi
     );
   }
 
-  return NextResponse.json({
-    weather: parseWeather(townshipData, county),
-    townships,
-    updatedAt: new Date().toISOString(),
-  });
+  return NextResponse.json(
+    {
+      weather: parseWeather(townshipData, county),
+      townships,
+      updatedAt: new Date().toISOString(),
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

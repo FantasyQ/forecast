@@ -43,7 +43,7 @@ export async function fetchTownshipForecast(
   const params = new URLSearchParams({ Authorization: env.CWA_API_KEY });
 
   const res = await fetch(`${BASE_URL}/${datasetId}?${params}`, {
-    next: { revalidate: 60 * 30 }, // 30 分鐘重新驗證
+    cache: "no-store",
   });
 
   if (!res.ok) {

@@ -107,7 +107,7 @@ export function WeatherClient({ county, township, initialData }: WeatherClientPr
     setLocationMessage("");
   }
 
-  const { data, isFetching, refetch, dataUpdatedAt } = useWeather({
+  const { data, isFetching, refetch, isRefetchError } = useWeather({
     county,
     township,
     initialData,
@@ -131,7 +131,7 @@ export function WeatherClient({ county, township, initialData }: WeatherClientPr
     ? "border-white/20 hover:bg-white/10"
     : "border-slate-300 hover:bg-black/5";
 
-  const updatedAt = new Date(dataUpdatedAt);
+  const updatedAt = new Date(data.updatedAt);
   const dateStr = updatedAt.toLocaleDateString("zh-TW", {
     year: "numeric",
     month: "numeric",
@@ -283,6 +283,11 @@ export function WeatherClient({ county, township, initialData }: WeatherClientPr
             >
               {isFetching ? "更新中…" : "重新整理"}
             </button>
+            {isRefetchError && !isFetching && (
+              <span role="status" className="w-full text-center">
+                更新失敗，目前顯示上次取得的資料，請再試一次。
+              </span>
+            )}
           </footer>
         </section>
       </div>
